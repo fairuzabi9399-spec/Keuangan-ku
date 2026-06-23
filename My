@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keuangan-ku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08291B; --forest:#13603A; --green:#1E8A55; --leaf:#27A567;
+  --mint:#5FE0A8; --mint-soft:#D7F5E6; --bg:#EEF5EF; --card:#FFFFFF;
+  --line:#DCEAE0; --muted:#5C7268; --gold:#C98A2B; --gold2:#B5811F;
+  --danger:#C0392B; --danger-soft:#FBE3E0; --blue:#2563A8; --blue-soft:#E2ECF7;
+  --shadow:0 1px 2px rgba(8,41,27,.04),0 8px 24px rgba(8,41,27,.06);
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:96px;overflow-x:hidden}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.hero{background:radial-gradient(120% 120% at 80% -10%,#1E8A55 0%,#13603A 45%,#08291B 100%);color:#fff;border-radius:0 0 30px 30px;padding:22px 0 78px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(95,224,168,.25),transparent 70%);pointer-events:none}
+.greet{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.greet .label{font-size:12px;color:var(--mint);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.greet h1{font-size:19px;font-weight:700;margin-top:2px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:8px 12px;border-radius:12px;font-size:11px;font-weight:600;text-align:right}
+.badge .d{color:var(--mint);font-size:14px}
+.total-label{font-size:12px;color:rgba(255,255,255,.7);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.total{font-size:40px;font-weight:700;margin-top:4px;line-height:1}
+.total-sub{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600}
+.chip span{color:var(--mint)}
+.deck{margin-top:-56px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--forest);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card h2 .tick{width:6px;height:18px;background:var(--leaf);border-radius:3px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.stat .k{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.stat .v{font-size:20px;font-weight:700;margin-top:6px}
+.dot{width:8px;height:8px;border-radius:3px;display:inline-block}
+.toples-row{display:flex;gap:18px;align-items:center}
+.jar-wrap{flex:0 0 96px;text-align:center}
+.jar{width:96px;height:120px}
+.jar .liquid{transition:all .9s cubic-bezier(.4,1.2,.4,1)}
+.toples-info{flex:1}
+.toples-info .big{font-size:26px;font-weight:700;color:var(--forest)}
+.toples-info .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.progress{height:9px;background:var(--mint-soft);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--mint));border-radius:999px;transition:width .9s ease}
+.toples-info .pct{font-size:12px;color:var(--muted);font-weight:600}
+.toples-info .pct b{color:var(--green)}
+.tgt{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;position:relative;overflow:hidden;cursor:pointer}
+.tgt:last-child{margin-bottom:0}
+.tgt .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--leaf)}
+.tgt.warn .bar{background:var(--gold2)} .tgt.danger .bar{background:var(--danger)}
+.tgt .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.tgt .nm{font-weight:700;font-size:15px}
+.tgt .amt{font-weight:700;font-size:15px;color:var(--forest)}
+.tgt .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:500}
+.tgt .cd{font-weight:700}
+.tgt.warn .cd{color:var(--gold2)} .tgt.danger .cd{color:var(--danger)}
+.tgt.paid{opacity:.55}
+.tgt.paid .nm::after{content:" ✓ lunas";color:var(--green);font-size:12px;font-weight:700}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--forest);margin-bottom:6px}
+.input{position:relative}
+.input .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);font-size:15px}
+input[type=number],input[type=date],input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ink);background:#FBFDFB;transition:border .2s,box-shadow .2s}
+input[type=text],select{font-family:'Plus Jakarta Sans';font-weight:600}
+input.rp{padding-left:38px}
+input:focus,select:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 4px rgba(39,165,103,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;font-family:inherit;background:linear-gradient(135deg,var(--leaf),var(--forest));color:#fff;cursor:pointer;transition:transform .1s,filter .2s;box-shadow:0 6px 16px rgba(19,96,58,.28)}
+.btn:active{transform:scale(.98)} .btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;color:var(--forest);border:1.5px solid var(--line);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#E05A48,#B23A2C);box-shadow:0 6px 16px rgba(178,58,44,.25)}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+.split{display:flex;gap:8px;margin:2px 0 12px}
+.split div{flex:1;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:600}
+.split .a{background:var(--blue-soft);color:var(--blue)}
+.split .b{background:var(--mint-soft);color:var(--forest)}
+.split .amt{display:block;font-family:'JetBrains Mono';font-size:14px;font-weight:700;margin-top:2px}
+.rem{display:flex;gap:11px;padding:12px 13px;border-radius:13px;margin-bottom:9px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.rem:last-child{margin-bottom:0}
+.rem .ic{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+.rem.go{background:var(--mint-soft)} .rem.go .ic{background:var(--leaf);color:#fff}
+.rem.warn{background:#FBF3E0} .rem.warn .ic{background:var(--gold2);color:#fff}
+.rem.alert{background:var(--danger-soft)} .rem.alert .ic{background:var(--danger);color:#fff}
+.rem b{font-weight:700}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.hist:last-child{border-bottom:none}
+.hist .l{display:flex;gap:10px;align-items:flex-start}
+.hist .tag{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px}
+.hist .tag.in{background:var(--mint-soft)} .hist .tag.out{background:var(--danger-soft)}
+.hist .dt{font-weight:700;font-size:13.5px} .hist .nt{font-size:11.5px;color:var(--muted);margin-top:1px}
+.hist .r{text-align:right;display:flex;align-items:center;gap:4px}
+.hist .amt{font-weight:700;font-family:'JetBrains Mono';font-size:14px}
+.hist .amt.in{color:var(--green)} .hist .amt.out{color:var(--danger)}
+.del{background:none;border:none;color:#B9C7BE;font-size:18px;cursor:pointer;padding:0 2px}
+.bars{display:flex;gap:5px;align-items:flex-end;height:64px;margin-top:6px}
+.bars .b{flex:1;background:var(--mint-soft);border-radius:5px 5px 0 0;min-height:4px;position:relative;transition:height .5s}
+.bars .b.has{background:linear-gradient(180deg,var(--mint),var(--leaf))}
+.bars .b small{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted);font-weight:600}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;max-width:528px;margin:0 auto;z-index:50;background:var(--ink);color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(8,41,27,.3);font-size:14px;font-weight:600;transform:translateY(150%);opacity:0;transition:all .4s cubic-bezier(.4,1.3,.5,1);display:flex;gap:10px;align-items:center}
+#toast.show{transform:translateY(0);opacity:1}
+#toast .ti{font-size:18px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:40;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.tabbar a{flex:1;text-align:center;color:var(--muted);font-size:10.5px;font-weight:600;text-decoration:none;padding:4px}
+.tabbar a .ti{font-size:19px;display:block;margin-bottom:2px;line-height:1}
+.tabbar a.active{color:var(--forest)}
+section[id]{scroll-margin-top:14px}
+.foot{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 4px}
+.te{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:10px}
+.te .te-row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:flex-end}
+.te label{font-size:10px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px}
+.te .full{margin-bottom:8px}
+.te .delTgt{background:var(--danger-soft);color:var(--danger);border:none;border-radius:10px;width:40px;height:46px;font-size:20px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="greet">
+      <div><div class="label">Keuangan-ku</div><h1>Assalamu'alaikum 👋</h1></div>
+      <div class="badge"><div id="todayD" class="d">—</div><div id="todayY">—</div></div>
+    </div>
+    <div class="total-label">Total Saldo Kamu</div>
+    <div class="total mono" id="totalSaldo">Rp 0</div>
+    <div class="total-sub" id="saldoChips"></div>
+  </div>
+</div>
+
+<div class="wrap deck">
+
+  <div class="card" id="ringkasan">
+    <h2><span class="tick"></span> Toples Cicilan</h2>
+    <div class="toples-row">
+      <div class="jar-wrap">
+        <svg class="jar" viewBox="0 0 96 120">
+          <rect x="30" y="2" width="36" height="9" rx="3" fill="#13603A"/>
+          <path d="M22 14 h52 a6 6 0 0 1 6 6 v90 a6 6 0 0 1 -6 6 h-52 a6 6 0 0 1 -6 -6 v-90 a6 6 0 0 1 6 -6 z" fill="#EEF5EF" stroke="#C7DDCE" stroke-width="2"/>
+          <clipPath id="jc"><path d="M22 14 h52 a6 6 0 0 1 6 6 v90 a6 6 0 0 1 -6 6 h-52 a6 6 0 0 1 -6 -6 v-90 a6 6 0 0 1 6 -6 z"/></clipPath>
+          <g clip-path="url(#jc)"><rect class="liquid" id="jarLiquid" x="16" y="120" width="64" height="0" fill="url(#jg)"/></g>
+          <defs><linearGradient id="jg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE0A8"/><stop offset="1" stop-color="#1E8A55"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="toples-info">
+        <div class="lbl">Terkumpul untuk cicilan</div>
+        <div class="big mono" id="toplesVal">Rp 0</div>
+        <div class="progress"><i id="toplesBar" style="width:0%"></i></div>
+        <div class="pct">Tercapai <b id="toplesPct">0%</b> dari <span id="toplesTarget" class="mono">Rp 0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k"><span class="dot" style="background:var(--leaf)"></span> Pemasukan (bln ini)</div><div class="v mono" id="sMasuk" style="color:var(--green)">Rp 0</div></div>
+    <div class="stat"><div class="k"><span class="dot" style="background:var(--danger)"></span> Pengeluaran (bln ini)</div><div class="v mono" id="sKeluar" style="color:var(--danger)">Rp 0</div></div>
+    <div class="stat"><div class="k"><span class="dot" style="background:var(--blue)"></span> Bank Jago</div><div class="v mono" id="sJago" style="color:var(--blue)">Rp 0</div></div>
+    <div class="stat"><div class="k"><span class="dot" style="background:var(--forest)"></span> Toples</div><div class="v mono" id="sToples" style="color:var(--forest)">Rp 0</div></div>
+  </div>
+
+  <div class="card" id="pengingat">
+    <h2><span class="tick"></span> Pengingat</h2>
+    <div id="remList"></div>
+  </div>
+
+  <div class="card" id="catat">
+    <h2><span class="tick"></span> Catat Pemasukan (Narik)</h2>
+    <div class="field"><label>Tanggal</label><input type="date" id="inDate"></div>
+    <div class="field"><label>Hasil narik bersih hari ini</label>
+      <div class="input"><span class="pre">Rp</span><input class="rp" type="number" id="inNarik" inputmode="numeric" placeholder="0"></div></div>
+    <div class="split">
+      <div class="a">Ke Bank Jago (jatah hidup)<span class="amt mono" id="prevJago">Rp 0</span></div>
+      <div class="b">Ke Toples (cicilan)<span class="amt mono" id="prevToples">Rp 0</span></div>
+    </div>
+    <div class="field"><label>Catatan <span style="color:var(--muted);font-weight:500">(opsional)</span></label>
+      <input type="text" id="inNote" placeholder="mis. narik pagi"></div>
+    <button class="btn" id="saveInBtn">Simpan Pemasukan</button>
+  </div>
+
+  <div class="card" id="keluar">
+    <h2><span class="tick"></span> Catat Pengeluaran</h2>
+    <div class="field"><label>Jumlah pengeluaran</label>
+      <div class="input"><span class="pre">Rp</span><input class="rp" type="number" id="exAmt" inputmode="numeric" placeholder="0"></div></div>
+    <div class="row2">
+      <div class="field"><label>Untuk apa</label><input type="text" id="exNote" placeholder="mis. makan, bensin"></div>
+      <div class="field"><label>Diambil dari</label>
+        <select id="exAcc"><option value="jago">Bank Jago</option><option value="toples">Toples</option></select></div>
+    </div>
+    <div class="field"><label>Tanggal</label><input type="date" id="exDate"></div>
+    <button class="btn red" id="saveExBtn">Simpan Pengeluaran</button>
+  </div>
+
+  <div class="card" id="target">
+    <h2><span class="tick"></span> Target Cicilan</h2>
+    <div id="tgtList"></div>
+    <div style="margin-top:12px" class="hint">Ketuk target untuk tandai sudah dibayar (uang diambil dari Toples & tercatat di riwayat).</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tick"></span> Pemasukan 7 Hari Terakhir</h2>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="card" id="riwayat">
+    <h2><span class="tick"></span> Riwayat Transaksi</h2>
+    <div id="histList"><div class="empty">Belum ada transaksi. Mulai catat pemasukan 🌱</div></div>
+  </div>
+
+  <div class="card" id="atur">
+    <h2><span class="tick"></span> Pengaturan Saldo</h2>
+    <div class="field"><label>Saldo awal Bank Jago</label>
+      <div class="input"><span class="pre">Rp</span><input class="rp" type="number" id="setJago" inputmode="numeric" placeholder="0"></div></div>
+    <div class="field"><label>Saldo awal Toples (yang sudah disisihkan untuk cicilan)</label>
+      <div class="input"><span class="pre">Rp</span><input class="rp" type="number" id="setToples" inputmode="numeric" placeholder="0"></div></div>
+    <div class="field"><label>Jatah hidup harian (yang masuk ke Bank Jago tiap narik)</label>
+      <div class="input"><span class="pre">Rp</span><input class="rp" type="number" id="setJH" inputmode="numeric" placeholder="30000"></div></div>
+    <button class="btn" id="saveSet">Simpan Pengaturan</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="tick"></span> Atur Cicilan</h2>
+    <div id="tgtEdit"></div>
+    <button class="btn ghost" id="addTgt" style="margin-top:4px">+ Tambah Cicilan</button>
+    <button class="btn" id="saveTgt" style="margin-top:10px">Simpan Cicilan</button>
+    <div class="hint">Reset semua data ke awal? <a href="#" id="resetAll" style="color:var(--danger);font-weight:700">Reset</a></div>
+  </div>
+
+  <div class="foot">Data tersimpan otomatis di perangkat ini · Keuangan-ku</div>
+</div>
+
+<div id="toast"><span class="ti">✅</span><span id="toastMsg"></span></div>
+
+<nav class="tabbar">
+  <a href="#ringkasan" class="active"><span class="ti">🏠</span>Beranda</a>
+  <a href="#catat"><span class="ti">➕</span>Masuk</a>
+  <a href="#keluar"><span class="ti">➖</span>Keluar</a>
+  <a href="#target"><span class="ti">🎯</span>Target</a>
+  <a href="#atur"><span class="ti">⚙️</span>Atur</a>
+  <a href="#riwayat"><span class="ti">📜</span>Riwayat</a>
+</nav>
+
+<script>
+const RP=n=>"Rp "+Math.round(n||0).toLocaleString("id-ID");
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const DAYMS=86400000;
+const DEFAULT={
+  settings:{jatahHidup:30000, saldoAwalJago:106000, saldoAwalToples:250000},
+  targets:[
+    {id:"spay",nama:"SPayLater (Juni)",nominal:767011,due:"2026-07-01",paid:false},
+    {id:"bat",nama:"Sewa Baterai",nominal:200000,due:"2026-07-12",paid:false},
+    {id:"motor",nama:"Cicilan Motor",nominal:850000,due:"2026-07-14",paid:false}
+  ],
+  entries:[]   // {id,date,type:'income'|'expense'|'payment',...}
+};
+let DB=JSON.parse(JSON.stringify(DEFAULT));
+const KEY="keuanganku_v2";
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){ const s=JSON.parse(raw);
+      DB=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),s);
+      DB.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT.settings)),s.settings||{});
+    }
+  }catch(e){ console.warn("load gagal",e); }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){ console.warn("save gagal",e); } }
+
+function calc(){
+  const jh=DB.settings.jatahHidup;
+  const now=new Date(),mo=now.getMonth(),yr=now.getFullYear();
+  let jago=DB.settings.saldoAwalJago, toples=DB.settings.saldoAwalToples;
+  let mMasuk=0,mKeluar=0,mToples=0;
+  DB.entries.forEach(e=>{
+    const d=new Date(e.date+"T00:00:00"); const sm=d.getMonth()===mo&&d.getFullYear()===yr;
+    if(e.type==="income"){
+      const toJago=Math.min(e.narik,jh); const toTop=Math.max(e.narik-jh,0);
+      e._toJago=toJago; e._toTop=toTop;
+      jago+=toJago; toples+=toTop;
+      if(sm){ mMasuk+=e.narik; mToples+=toTop; }
+    } else if(e.type==="expense"){
+      if(e.acc==="toples") toples-=e.amount; else jago-=e.amount;
+      if(sm) mKeluar+=e.amount;
+    } else if(e.type==="payment"){
+      toples-=e.amount; if(sm) mKeluar+=e.amount;
+    }
+  });
+  const targetTotal=DB.targets.reduce((s,t)=>s+t.nominal,0);
+  const targetRemain=DB.targets.filter(t=>!t.paid).reduce((s,t)=>s+t.nominal,0);
+  return {jh,jago,toples,mMasuk,mKeluar,mToples,targetTotal,targetRemain,total:jago+toples};
+}
+
+function render(){
+  const c=calc();
+  document.getElementById("totalSaldo").textContent=RP(c.total);
+  document.getElementById("saldoChips").innerHTML=
+    `<div class="chip">Bank Jago <span class="mono">${RP(c.jago)}</span></div>`+
+    `<div class="chip">Toples <span class="mono">${RP(c.toples)}</span></div>`;
+  const denom=c.targetTotal>0?c.targetTotal:1;
+  const pct=Math.max(0,Math.min(100,c.toples/denom*100));
+  document.getElementById("toplesVal").textContent=RP(c.toples);
+  document.getElementById("toplesBar").style.width=pct+"%";
+  document.getElementById("toplesPct").textContent=Math.round(pct)+"%";
+  document.getElementById("toplesTarget").textContent=RP(c.targetTotal);
+  const liq=document.getElementById("jarLiquid"),h=Math.round(pct/100*104);
+  liq.setAttribute("height",h); liq.setAttribute("y",118-h);
+  document.getElementById("sMasuk").textContent=RP(c.mMasuk);
+  document.getElementById("sKeluar").textContent=RP(c.mKeluar);
+  document.getElementById("sJago").textContent=R
